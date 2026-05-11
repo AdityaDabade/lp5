@@ -1,0 +1,327 @@
+Vector Addition using CUDA
+Program Explanation
+Header File
+#include <stdio.h>
+Explanation
+
+Used for input and output functions like:
+
+printf()
+scanf()
+CUDA Kernel Function
+__global__ void vectorAdd(int *A, int *B, int *C, int n)
+Explanation
+__global__
+
+Special CUDA keyword.
+
+Indicates that function runs on GPU and is called from CPU.
+
+This function is called Kernel Function.
+
+Parameters
+A → First vector
+B → Second vector
+C → Result vector
+n → Vector size
+Thread Index Calculation
+int i = blockIdx.x * blockDim.x + threadIdx.x;
+Explanation
+
+Each GPU thread calculates one element.
+
+Formula:
+
+Index=blockIdx.x×blockDim.x+threadIdx.x
+
+Where:
+
+blockIdx.x → Block number
+blockDim.x → Threads per block
+threadIdx.x → Thread number
+Boundary Check
+if (i < n)
+Explanation
+
+Ensures threads do not access invalid memory.
+
+Vector Addition
+C[i] = A[i] + B[i];
+Explanation
+
+Adds corresponding vector elements.
+
+Example:
+
+A = [1 2 3]
+B = [4 5 6]
+
+C = [5 7 9]
+Main Function
+int main()
+Explanation
+
+Program execution starts here.
+
+Input Vector Size
+scanf("%d", &n);
+Explanation
+
+Inputs size of vectors.
+
+Host Arrays
+int h_A[n], h_B[n], h_C[n];
+Explanation
+h_
+
+Represents Host memory (CPU memory).
+
+h_A → First vector
+h_B → Second vector
+h_C → Result vector
+Input Vector Elements
+scanf("%d", &h_A[i]);
+Explanation
+
+Inputs elements of vector A.
+
+scanf("%d", &h_B[i]);
+Explanation
+
+Inputs elements of vector B.
+
+Device Pointers
+int *d_A, *d_B, *d_C;
+Explanation
+d_
+
+Represents Device memory (GPU memory).
+
+Allocate GPU Memory
+cudaMalloc((void**)&d_A, n * sizeof(int));
+Explanation
+
+Allocates memory on GPU.
+
+Similarly:
+
+cudaMalloc((void**)&d_B, n * sizeof(int));
+cudaMalloc((void**)&d_C, n * sizeof(int));
+Copy CPU to GPU
+cudaMemcpy(d_A, h_A, n * sizeof(int), cudaMemcpyHostToDevice);
+Explanation
+
+Copies vector A from CPU to GPU.
+
+Similarly:
+
+cudaMemcpy(d_B, h_B, n * sizeof(int), cudaMemcpyHostToDevice);
+Block Size
+int blockSize = 256;
+Explanation
+
+Each block contains 256 threads.
+
+Grid Size
+int gridSize = (n + blockSize - 1) / blockSize;
+Explanation
+
+Calculates total number of blocks required.
+
+Formula:
+
+GridSize=
+BlockSize
+n+BlockSize−1
+	​
+
+
+Kernel Launch
+vectorAdd<<<gridSize, blockSize>>>(d_A, d_B, d_C, n);
+Explanation
+
+CUDA kernel execution syntax.
+
+<<<blocks, threads>>>
+
+Example:
+
+<<<4,256>>>
+
+Means:
+
+4 blocks
+256 threads per block
+Synchronize GPU
+cudaDeviceSynchronize();
+Explanation
+
+Waits until GPU completes execution.
+
+Copy GPU to CPU
+cudaMemcpy(h_C, d_C, n * sizeof(int), cudaMemcpyDeviceToHost);
+Explanation
+
+Copies result vector from GPU to CPU.
+
+Print Result
+printf("%d ", h_C[i]);
+Explanation
+
+Displays final result vector.
+
+Free GPU Memory
+cudaFree(d_A);
+cudaFree(d_B);
+cudaFree(d_C);
+Explanation
+
+Releases GPU memory.
+
+Compile CUDA Program
+!nvcc -o vectorAdd vectorAdd.cu
+Explanation
+nvcc
+
+CUDA compiler.
+
+Compiles CUDA .cu file.
+
+Run Program
+!./vectorAdd
+Explanation
+
+Executes compiled CUDA program.
+
+Sample Input
+Enter size of vector: 3
+
+Enter elements of vector A:
+1 2 3
+
+Enter elements of vector B:
+4 5 6
+Sample Output
+Result Vector:
+5 7 9
+Theory
+What is CUDA?
+
+CUDA (Compute Unified Device Architecture) is a parallel computing platform developed by NVIDIA.
+
+CUDA allows programmers to use GPU for general-purpose computing.
+
+Normally GPU is used for graphics, but CUDA allows GPU to solve computational problems.
+
+Why CUDA is Used?
+
+CUDA is used because GPU contains thousands of cores and can execute many operations simultaneously.
+
+Advantages:
+
+Faster execution
+Massive parallelism
+Better performance for large computations
+Efficient scientific computing
+What is GPU Computing?
+
+GPU Computing means using Graphics Processing Unit for parallel processing instead of only graphics rendering.
+
+Applications:
+
+Machine Learning
+Deep Learning
+Scientific simulations
+Image processing
+Difference Between Normal C++ and CUDA
+Feature	Normal C++	CUDA
+Processing Device	CPU	GPU
+Execution	Sequential	Parallel
+Speed	Slower for large data	Faster
+Threads	Few	Thousands
+Suitable For	General tasks	Parallel tasks
+CPU vs GPU
+CPU	GPU
+Few powerful cores	Thousands of smaller cores
+Sequential processing	Parallel processing
+Better for control tasks	Better for repetitive tasks
+CUDA Execution Model
+
+CUDA uses:
+
+Threads
+Blocks
+Grid
+Thread
+
+Smallest execution unit.
+
+Each thread performs one operation.
+
+Block
+
+Group of threads.
+
+Example:
+
+256 threads per block
+Grid
+
+Collection of blocks.
+
+Formula for Thread Index
+
+Index=blockIdx.x×blockDim.x+threadIdx.x
+
+Advantages of CUDA
+High speed computation
+Massive parallel processing
+Better performance for large datasets
+Efficient matrix and vector operations
+Applications of CUDA
+Deep Learning
+Scientific Computing
+Image Processing
+Video Processing
+
+Viva Questions with Answers
+1. What is CUDA?
+
+CUDA (Compute Unified Device Architecture) is a parallel computing platform developed by NVIDIA. It allows programmers to use GPU for general-purpose computing instead of only graphics processing. CUDA improves execution speed by running thousands of operations simultaneously on GPU cores.
+
+2. What is GPU Computing?
+
+GPU Computing means using Graphics Processing Unit (GPU) to perform computational tasks in parallel. GPUs contain thousands of smaller cores which can process multiple tasks simultaneously, making them faster for large calculations compared to CPUs.
+
+3. What is the difference between CPU and GPU?
+
+CPU contains fewer but powerful cores and is suitable for sequential processing and control operations. GPU contains thousands of smaller cores and is designed for parallel processing. GPU performs repetitive and large computations much faster than CPU.
+
+4. What is a Kernel Function in CUDA?
+
+A Kernel Function is a special function executed on GPU. It is declared using the __global__ keyword and is called from CPU code. Multiple GPU threads execute the kernel function simultaneously.
+
+5. What is the purpose of __global__ keyword?
+
+The __global__ keyword tells the compiler that the function will run on GPU and can be called from CPU. Such functions are known as CUDA kernel functions.
+
+6. What are Threads, Blocks, and Grids in CUDA?
+
+Thread is the smallest execution unit in CUDA. A group of threads forms a Block, and a collection of blocks forms a Grid. CUDA uses threads, blocks, and grids to organize parallel execution on GPU.
+
+7. Why do we use cudaMalloc()?
+
+cudaMalloc() is used to allocate memory on GPU device memory. Since GPU has separate memory from CPU, memory must be allocated on GPU before performing computations.
+
+8. What is the purpose of cudaMemcpy()?
+
+cudaMemcpy() is used to transfer data between CPU memory and GPU memory. It is required because CPU and GPU have separate memory spaces.
+
+9. Why is CUDA faster than normal C++ programs?
+
+CUDA uses GPU parallel processing where thousands of threads execute simultaneously. Normal C++ programs generally run sequentially on CPU, which makes them slower for large computational tasks.
+
+10. What are the applications of CUDA?
+
+CUDA is widely used in Machine Learning, Deep Learning, Scientific Computing, Image Processing, Video Processing, Weather Forecasting, Data Analytics, and High-Performance Computing because it provides faster parallel execution.
+Data Analytics

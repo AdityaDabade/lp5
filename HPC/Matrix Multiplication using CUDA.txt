@@ -1,0 +1,363 @@
+Matrix Multiplication using CUDA
+Program Explanation
+Header File
+#include <stdio.h>
+Explanation
+
+Used for input and output operations such as:
+
+printf()
+scanf()
+CUDA Kernel Function
+__global__ void matrixMul(int *A, int *B, int *C, int n)
+Explanation
+__global__
+
+CUDA keyword indicating that function runs on GPU and is called from CPU.
+
+This function is called Kernel Function.
+
+Parameters
+A → First matrix
+B → Second matrix
+C → Result matrix
+n → Matrix size
+Row Calculation
+int row = threadIdx.y;
+Explanation
+
+Gets row index of thread.
+
+Column Calculation
+int col = threadIdx.x;
+Explanation
+
+Gets column index of thread.
+
+Each thread calculates one matrix element.
+
+Boundary Check
+if(row < n && col < n)
+Explanation
+
+Ensures thread does not access invalid matrix locations.
+
+Initialize Sum
+int sum = 0;
+Explanation
+
+Stores multiplication result for one element.
+
+Matrix Multiplication Loop
+for(int k=0;k<n;k++)
+Explanation
+
+Performs multiplication of row and column elements.
+
+Matrix Multiplication Formula
+sum += A[row*n+k] * B[k*n+col];
+Explanation
+
+Formula:
+
+C[i][j]=∑
+k=0
+n−1
+	​
+
+A[i][k]×B[k][j]
+
+Example:
+
+A = [1 2]
+    [3 4]
+
+B = [5 6]
+    [7 8]
+
+Result:
+
+C = [19 22]
+    [43 50]
+Store Result
+C[row*n+col] = sum;
+Explanation
+
+Stores calculated value into result matrix.
+
+Main Function
+int main()
+Explanation
+
+Program execution starts here.
+
+Input Matrix Size
+scanf("%d",&n);
+Explanation
+
+Inputs size of matrix.
+
+Example:
+
+2 → 2×2 matrix
+3 → 3×3 matrix
+Host Matrices
+int A[n*n], B[n*n], C[n*n];
+Explanation
+Host Memory
+
+Matrices stored in CPU memory.
+
+A → First matrix
+B → Second matrix
+C → Result matrix
+Input Matrix A
+scanf("%d",&A[i]);
+Explanation
+
+Inputs elements of first matrix.
+
+Input Matrix B
+scanf("%d",&B[i]);
+Explanation
+
+Inputs elements of second matrix.
+
+Device Pointers
+int *d_A,*d_B,*d_C;
+Explanation
+Device Memory
+
+Pointers for GPU memory.
+
+Matrix Size in Bytes
+int size = n*n*sizeof(int);
+Explanation
+
+Calculates total memory size required.
+
+Allocate GPU Memory
+cudaMalloc((void**)&d_A,size);
+Explanation
+
+Allocates memory on GPU for matrix A.
+
+Similarly:
+
+cudaMalloc((void**)&d_B,size);
+cudaMalloc((void**)&d_C,size);
+Copy CPU to GPU
+cudaMemcpy(d_A,A,size,cudaMemcpyHostToDevice);
+Explanation
+
+Copies matrix A from CPU to GPU.
+
+Similarly:
+
+cudaMemcpy(d_B,B,size,cudaMemcpyHostToDevice);
+Thread Configuration
+dim3 threads(n,n);
+Explanation
+
+Creates 2D thread block.
+
+Example:
+
+For 3×3 matrix:
+3 rows × 3 columns threads
+
+Each thread computes one matrix element.
+
+Kernel Launch
+matrixMul<<<1,threads>>>(d_A,d_B,d_C,n);
+Explanation
+
+CUDA kernel launch syntax:
+
+<<<blocks, threads>>>
+
+Here:
+
+1 block
+n×n threads
+Synchronize GPU
+cudaDeviceSynchronize();
+Explanation
+
+Waits until GPU completes execution.
+
+Copy GPU to CPU
+cudaMemcpy(C,d_C,size,cudaMemcpyDeviceToHost);
+Explanation
+
+Copies result matrix from GPU to CPU.
+
+Print Result Matrix
+printf("%d ",C[i*n+j]);
+Explanation
+
+Displays result matrix.
+
+Free GPU Memory
+cudaFree(d_A);
+cudaFree(d_B);
+cudaFree(d_C);
+Explanation
+
+Releases GPU memory.
+
+Compile CUDA Program
+!nvcc -o matrixMul matrixMul.cu
+Explanation
+nvcc
+
+CUDA compiler used to compile .cu files.
+
+Run Program
+!./matrixMul
+Explanation
+
+Executes compiled CUDA program.
+
+Sample Input
+Enter size of matrix: 2
+
+Enter Matrix A:
+1 2
+3 4
+
+Enter Matrix B:
+5 6
+7 8
+Sample Output
+Result Matrix:
+19 22
+43 50
+Theory
+What is CUDA?
+
+CUDA (Compute Unified Device Architecture) is a parallel computing platform developed by NVIDIA that allows GPU to perform general-purpose computations.
+
+CUDA enables parallel execution using thousands of GPU cores.
+
+Why CUDA is Used?
+
+CUDA is used because GPU can execute many operations simultaneously, making computations much faster than CPU for large problems.
+
+Advantages:
+
+Faster execution
+Massive parallelism
+Efficient matrix operations
+Better performance for scientific computing
+What is Matrix Multiplication?
+
+Matrix Multiplication combines two matrices to produce a new matrix.
+
+Formula:
+
+C[i][j]=∑
+k=0
+n−1
+	​
+
+A[i][k]×B[k][j]
+
+Example of Matrix Multiplication
+
+Matrix A:
+
+1 2
+3 4
+
+Matrix B:
+
+5 6
+7 8
+
+Result Matrix:
+
+19 22
+43 50
+Difference Between CPU and CUDA
+CPU	CUDA GPU
+Sequential processing	Parallel processing
+Few cores	Thousands of cores
+Slower for large data	Faster for large data
+Suitable for control tasks	Suitable for repetitive computations
+CUDA Execution Model
+
+CUDA uses:
+
+Threads
+Blocks
+Grids
+Thread
+
+Smallest execution unit.
+
+Each thread computes one matrix element.
+
+Block
+
+Group of threads.
+
+Grid
+
+Collection of blocks.
+
+Advantages of CUDA Matrix Multiplication
+Faster matrix operations
+Efficient parallel execution
+Better performance for large matrices
+Used in scientific computing
+Applications
+Deep Learning
+Scientific simulations
+Computer graphics
+Image processing
+Artificial Intelligence
+Conclusion
+
+Thus, Matrix Multiplication using CUDA was successfully implemented and matrix operations were executed efficiently using GPU parallel processing.
+
+Viva Questions
+1. What is CUDA?
+
+CUDA is NVIDIA’s parallel computing platform used for GPU programming.
+
+2. What is matrix multiplication?
+
+Process of multiplying two matrices to produce another matrix.
+
+3. What is GPU computing?
+
+Using GPU for general-purpose parallel computations.
+
+4. What is kernel function?
+
+Function executed on GPU.
+
+5. What is __global__?
+
+CUDA keyword indicating GPU kernel function.
+
+6. Why is CUDA faster than CPU?
+
+Because GPU executes thousands of threads simultaneously.
+
+7. What is cudaMalloc()?
+
+Function used to allocate GPU memory.
+
+8. What is cudaMemcpy()?
+
+Function used to transfer data between CPU and GPU.
+
+9. What is a thread in CUDA?
+
+Smallest execution unit in GPU.
+
+10. What are applications of CUDA?
+
+Deep Learning, AI, scientific computing, graphics, and image processing

@@ -1,0 +1,296 @@
+Letter Recognition using Deep Neural Network
+Aim
+
+To implement Letter Recognition using Deep Neural Network for multiclass classification.
+
+Theory
+What is Multiclass Classification?
+
+Multiclass Classification is a machine learning technique where the output belongs to more than two classes.
+
+Examples:
+
+Digit recognition (0–9)
+Alphabet recognition (A–Z)
+Animal classification
+
+In this practical, the model predicts English alphabets from A to Z.
+
+What is Deep Neural Network (DNN)?
+
+Deep Neural Network (DNN) is a neural network having:
+
+Input layer
+Hidden layers
+Output layer
+
+DNN learns patterns from data and performs prediction or classification.
+
+Example of Letter Recognition
+
+Suppose the system receives image features of a handwritten alphabet.
+
+Input Features:
+
+Pixel values / shape features
+
+Output:
+
+Predicted Letter = A
+
+The DNN learns patterns of each alphabet and predicts the correct letter.
+
+Import Libraries
+import pandas as pd
+Explanation
+
+Used for dataset handling.
+
+from sklearn.model_selection import train_test_split
+Explanation
+
+Splits dataset into training and testing data.
+
+from sklearn.preprocessing import StandardScaler
+Explanation
+
+Normalizes feature values.
+
+from sklearn.neural_network import MLPClassifier
+Explanation
+
+MLPClassifier is a Deep Neural Network classifier.
+
+MLP = Multi Layer Perceptron.
+
+from sklearn.metrics import accuracy_score, confusion_matrix
+Explanation
+accuracy_score() → Calculates accuracy
+confusion_matrix() → Displays prediction performance
+Load Dataset
+df = pd.read_csv("letter-recognition.csv")
+Explanation
+
+Loads Letter Recognition dataset.
+
+Display Dataset
+df.head()
+Explanation
+
+Displays first 5 rows.
+
+Dataset Shape
+df.shape
+Explanation
+
+Displays:
+
+(rows, columns)
+
+Example:
+
+(20000, 17)
+20,000 records
+17 columns
+Split Features and Target
+X = df.iloc[:, 1:17]
+y = df.iloc[:, 0]
+Explanation
+X → Input features
+y → Target column (letters)
+Display Features and Labels
+print(X.head())
+print(y.head())
+Explanation
+
+Displays:
+
+Feature values
+Output labels
+Train Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=10
+)
+Explanation
+80% data → Training
+20% data → Testing
+Feature Scaling
+scaler = StandardScaler()
+Explanation
+
+Creates scaler object.
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+Explanation
+
+Normalizes data for better neural network performance.
+
+Create DNN Model
+mlp = MLPClassifier(
+    hidden_layer_sizes=(100,100),
+    activation='logistic',
+    max_iter=300,
+    random_state=42
+)
+Explanation
+hidden_layer_sizes=(100,100)
+Two hidden layers
+Each layer contains 100 neurons
+activation='logistic'
+
+Uses sigmoid activation function.
+
+σ(x)=
+1+e
+−x
+1
+	​
+
+
+Converts output between 0 and 1.
+
+max_iter=300
+
+Model trains maximum 300 times.
+
+random_state=42
+
+Produces same result every execution.
+
+Train Model
+mlp.fit(X_train, y_train)
+Explanation
+
+Model learns alphabet patterns from training data.
+
+Predictions
+predictions = mlp.predict(X_test)
+Explanation
+
+Predicts letters for testing data.
+
+Display Predictions
+print(predictions[:10])
+Explanation
+
+Displays first 10 predicted letters.
+
+Example:
+
+['A' 'B' 'C' 'D']
+Accuracy
+accuracy = accuracy_score(y_test, predictions)
+Explanation
+
+Calculates classification accuracy.
+
+print("Accuracy:", accuracy)
+Example Output
+Accuracy: 0.95
+
+Meaning:
+
+95% predictions are correct.
+Confusion Matrix
+cm = confusion_matrix(y_test, predictions)
+Explanation
+
+Creates confusion matrix.
+
+Shows:
+
+Correct predictions
+Incorrect predictions
+print(cm)
+Explanation
+
+Displays prediction performance matrix.
+
+How DNN Works Here
+Input Layer
+
+Receives 16 feature values.
+
+Hidden Layers
+
+Learn alphabet patterns and features.
+
+Output Layer
+
+Predicts one alphabet from:
+
+A to Z
+Output Explanation
+Prediction Example
+['A' 'B' 'D']
+
+Model predicts letters correctly.
+
+Accuracy Example
+Accuracy: 0.95
+
+Indicates good model performance.
+
+Advantages
+High classification accuracy
+Learns complex patterns
+Good for image recognition
+Handles multiclass problems
+Applications
+Handwritten character recognition
+OCR systems
+CAPTCHA recognition
+Number plate recognition
+Conclusion
+
+Thus, Letter Recognition using Deep Neural Network was successfully implemented and alphabets were classified with good accuracy.
+
+Viva Questions
+1. What is Multiclass Classification?
+
+Classification having more than two output classes.
+
+2. What is DNN?
+
+Deep Neural Network having multiple layers.
+
+3. What is MLPClassifier?
+
+Deep learning classifier used for classification tasks.
+
+4. Why use StandardScaler?
+
+To normalize feature values.
+
+5. What is sigmoid activation?
+
+σ(x)=
+1+e
+−x
+1
+	​
+
+
+Produces output between 0 and 1.
+
+6. What is hidden layer?
+
+Intermediate layer that learns patterns.
+
+7. What is accuracy?
+
+Percentage of correct predictions.
+
+8. What is confusion matrix?
+
+Matrix showing prediction performance.
+
+9. What is epoch/iteration?
+
+One complete training cycle.
+
+10. What is TensorFlow?
+
+TensorFlow
+ is a deep learning framework.

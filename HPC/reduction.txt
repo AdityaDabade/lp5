@@ -1,0 +1,381 @@
+Theory
+What is Parallel Computing?
+
+Parallel Computing is a technique where multiple tasks are executed simultaneously using multiple processors or threads to reduce execution time.
+
+Instead of executing one task at a time, parallel computing divides work among different processors.
+
+Applications
+Scientific computing
+Data analysis
+Machine learning
+Image processing
+What is OpenMP?
+
+OpenMP (Open Multi-Processing) is an API used for parallel programming in:
+
+C
+C++
+Fortran
+
+It allows a program to use multiple CPU cores simultaneously.
+
+OpenMP uses compiler directives such as:
+
+#pragma omp parallel
+#pragma omp parallel for
+What is Reduction in OpenMP?
+
+Reduction is a technique used to combine results from multiple threads into a single final result.
+
+It is mainly used for:
+
+Sum
+Minimum
+Maximum
+Multiplication
+
+OpenMP automatically performs safe parallel computation using reduction clause.
+
+Example of Reduction
+
+Suppose array elements are:
+
+10 20 30 40
+Sum Reduction
+10 + 20 + 30 + 40 = 100
+Maximum Reduction
+Maximum = 40
+Minimum Reduction
+Minimum = 10
+Header Files
+#include <iostream>
+#include <omp.h>
+#include <ctime>
+Explanation
+iostream
+
+Used for input and output operations.
+
+omp.h
+
+Required for OpenMP parallel programming.
+
+ctime
+
+Used for time-related operations.
+
+Namespace
+using namespace std;
+Explanation
+
+Allows direct use of:
+
+cout
+cin
+
+without writing std::.
+
+Function for Minimum Value
+int minval(int arr[], int n)
+Explanation
+
+Finds minimum value from array.
+
+Initialize Minimum
+int minval = arr[0];
+Explanation
+
+Initially first element is considered minimum.
+
+Parallel Reduction for Minimum
+#pragma omp parallel for reduction(min:minval)
+Explanation
+parallel for
+
+Executes loop using multiple threads.
+
+reduction(min:minval)
+
+Each thread finds local minimum and OpenMP combines them into final minimum value.
+
+Compare Elements
+if(arr[i] < minval)
+Explanation
+
+Checks whether current element is smaller.
+
+Update Minimum
+minval = arr[i];
+Explanation
+
+Updates minimum value.
+
+Return Minimum
+return minval;
+Explanation
+
+Returns final minimum value.
+
+Function for Maximum Value
+int maxval(int arr[], int n)
+Explanation
+
+Finds maximum value from array.
+
+Initialize Maximum
+int maxval = arr[0];
+Explanation
+
+Initially first element is maximum.
+
+Parallel Reduction for Maximum
+#pragma omp parallel for reduction(max:maxval)
+Explanation
+
+Each thread finds local maximum and combines into final maximum.
+
+Compare Elements
+if(arr[i] > maxval)
+Explanation
+
+Checks whether current element is greater.
+
+Update Maximum
+maxval = arr[i];
+Explanation
+
+Updates maximum value.
+
+Return Maximum
+return maxval;
+Explanation
+
+Returns final maximum value.
+
+Function for Sum
+int sum(int arr[], int n)
+Explanation
+
+Calculates sum of array elements.
+
+Initialize Total
+int total = 0;
+Explanation
+
+Initializes total sum as 0.
+
+Parallel Reduction for Sum
+#pragma omp parallel for reduction(+:total)
+Explanation
+reduction(+:total)
+
+Each thread calculates partial sum and OpenMP combines all partial sums.
+
+Add Elements
+total += arr[i];
+Explanation
+
+Adds elements into total sum.
+
+Return Sum
+return total;
+Explanation
+
+Returns final sum.
+
+Function for Average
+double average(int arr[], int n)
+Explanation
+
+Calculates average of array elements.
+
+Formula for Average
+return (double)sum(arr, n) / n;
+Explanation
+
+Average Formula:
+
+Average=
+Number of Elements
+Sum
+	​
+
+
+Main Function
+int main()
+Explanation
+
+Program execution starts here.
+
+Input Array Size
+cin >> n;
+Explanation
+
+Inputs number of elements.
+
+Create Array
+int arr[n];
+Explanation
+
+Creates array of size n.
+
+Input Elements
+cin >> arr[i];
+Explanation
+
+Inputs array elements.
+
+Find Minimum
+int minimum = minval(arr, n);
+Explanation
+
+Calls minimum function.
+
+Print Minimum
+cout << "Minimum Value = " << minimum << endl;
+Explanation
+
+Displays minimum value.
+
+Find Maximum
+int maximum = maxval(arr, n);
+Explanation
+
+Calls maximum function.
+
+Print Maximum
+cout << "Maximum Value = " << maximum << endl;
+Explanation
+
+Displays maximum value.
+
+Find Sum
+int totalsum = sum(arr, n);
+Explanation
+
+Calls sum function.
+
+Print Sum
+cout << "Sum = " << totalsum << endl;
+Explanation
+
+Displays total sum.
+
+Find Average
+double avg = average(arr, n);
+Explanation
+
+Calls average function.
+
+Print Average
+cout << "Average = " << avg << endl;
+Explanation
+
+Displays average value.
+
+Sample Input
+Enter number of elements: 5
+
+10 20 30 40 50
+Sample Output
+Minimum Value = 10
+Maximum Value = 50
+Sum = 150
+Average = 30
+How Parallel Reduction Works
+
+Suppose array:
+
+10 20 30 40
+
+Threads divide work:
+
+Thread1 → 10 + 20
+Thread2 → 30 + 40
+
+Partial sums:
+
+30 and 70
+
+Final result:
+
+100
+
+OpenMP automatically combines results safely.
+
+Time Complexity
+Minimum
+
+O(n)
+
+Maximum
+
+O(n)
+
+Sum
+
+O(n)
+
+Average
+
+O(n)
+
+Advantages of Parallel Reduction
+Faster computation
+Efficient CPU utilization
+Reduces execution time
+Suitable for large datasets
+Applications
+Big data processing
+Statistical analysis
+Scientific computing
+Machine learning
+Conclusion
+
+Thus, Parallel Reduction Operations such as Minimum, Maximum, Sum, and Average were successfully implemented using OpenMP and computed efficiently using parallel processing.
+
+Viva Questions
+1. What is Parallel Computing?
+
+Technique where multiple tasks execute simultaneously.
+
+2. What is OpenMP?
+
+API used for parallel programming in C/C++.
+
+3. What is reduction in OpenMP?
+
+Technique used to combine results from multiple threads.
+
+4. Why use reduction clause?
+
+To avoid race conditions during parallel computation.
+
+5. What is race condition?
+
+When multiple threads access shared data simultaneously causing incorrect results.
+
+6. What is parallel for?
+
+OpenMP directive used for parallel loop execution.
+
+7. What is complexity of reduction operations?
+
+O(n)
+
+8. What is average formula?
+
+Average=
+Number of Elements
+Sum
+	​
+
+
+9. What are applications of parallel reduction?
+
+Big data analysis, scientific computing, statistics.
+
+10. Why is parallel computing faster?
+
+Because multiple processors execute tasks simultaneously.

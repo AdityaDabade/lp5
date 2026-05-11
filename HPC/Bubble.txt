@@ -1,0 +1,328 @@
+Theory
+What is Bubble Sort?
+
+Bubble Sort is a simple sorting algorithm that repeatedly compares adjacent elements and swaps them if they are in wrong order.
+
+Largest element moves to the end in every pass.
+
+Example
+
+Input:
+
+5 3 1 4
+
+Pass 1:
+
+3 1 4 5
+
+Pass 2:
+
+1 3 4 5
+
+Output:
+
+1 3 4 5
+What is Merge Sort?
+
+Merge Sort is a Divide and Conquer sorting algorithm.
+
+Steps:
+
+Divide array into halves
+Sort both halves
+Merge sorted halves
+Example
+
+Input:
+
+8 3 5 1
+
+Divide:
+
+8 3 | 5 1
+
+Sort:
+
+3 8 | 1 5
+
+Merge:
+
+1 3 5 8
+What is OpenMP?
+
+OpenMP is an API used for parallel programming in C/C++.
+
+It allows multiple threads to execute simultaneously.
+
+Applications:
+
+Parallel sorting
+Scientific computing
+Matrix operations
+Header Files
+#include <iostream>
+#include <vector>
+#include <omp.h>
+Explanation
+iostream → Input/output operations
+vector → Dynamic arrays
+omp.h → OpenMP library
+Sequential Bubble Sort
+void bubbleSortSeq(vector<int>& arr)
+Explanation
+
+Performs normal Bubble Sort.
+
+Outer Loop
+for(int i=0;i<n-1;i++)
+Explanation
+
+Controls number of passes.
+
+Inner Loop
+for(int j=0;j<n-i-1;j++)
+Explanation
+
+Compares adjacent elements.
+
+Swap Elements
+if(arr[j] > arr[j+1])
+Explanation
+
+Swaps elements if wrong order.
+
+swap(arr[j], arr[j+1]);
+Explanation
+
+Performs swapping.
+
+Parallel Bubble Sort
+void bubbleSortParallel(vector<int>& arr)
+Explanation
+
+Performs Bubble Sort using OpenMP.
+
+Even Phase
+#pragma omp parallel for
+Explanation
+
+Executes comparisons in parallel.
+
+for(int j=0;j<n-1;j+=2)
+Explanation
+
+Processes even indexed pairs.
+
+Example:
+
+(0,1), (2,3), (4,5)
+Odd Phase
+for(int j=1;j<n-1;j+=2)
+Explanation
+
+Processes odd indexed pairs.
+
+Example:
+
+(1,2), (3,4), (5,6)
+Merge Function
+void merge(vector<int>& arr, int l, int m, int r)
+Explanation
+
+Merges two sorted arrays.
+
+Create Left and Right Arrays
+vector<int> left(arr.begin()+l, arr.begin()+m+1);
+vector<int> right(arr.begin()+m+1, arr.begin()+r+1);
+Explanation
+
+Creates temporary left and right arrays.
+
+Merge Arrays
+while(i<left.size() && j<right.size())
+Explanation
+
+Compares elements and merges in sorted order.
+
+Sequential Merge Sort
+void mergeSortSeq(vector<int>& arr, int l, int r)
+Explanation
+
+Performs normal Merge Sort recursively.
+
+Divide Array
+int m = (l+r)/2;
+Explanation
+
+Finds middle index.
+
+Recursive Calls
+mergeSortSeq(arr,l,m);
+mergeSortSeq(arr,m+1,r);
+Explanation
+
+Sorts left and right halves.
+
+Merge Sorted Halves
+merge(arr,l,m,r);
+Explanation
+
+Combines sorted halves.
+
+Parallel Merge Sort
+void mergeSortParallel(vector<int>& arr, int l, int r, int depth)
+Explanation
+
+Performs Merge Sort using OpenMP.
+
+Parallel Sections
+#pragma omp parallel sections
+Explanation
+
+Runs sections in parallel.
+
+First Section
+#pragma omp section
+mergeSortParallel(arr,l,m,depth-1);
+Explanation
+
+Sorts left half in parallel.
+
+Second Section
+#pragma omp section
+mergeSortParallel(arr,m+1,r,depth-1);
+Explanation
+
+Sorts right half in parallel.
+
+Print Function
+void printArray(vector<int>& arr)
+Explanation
+
+Prints array elements.
+
+Main Function
+int main()
+Explanation
+
+Program execution starts here.
+
+Input Array Size
+cin >> n;
+Explanation
+
+Inputs number of elements.
+
+Input Elements
+cin >> arr[i];
+Explanation
+
+Inputs array elements.
+
+Sequential Bubble Sort Call
+bubbleSortSeq(temp);
+Explanation
+
+Executes sequential Bubble Sort.
+
+Parallel Bubble Sort Call
+bubbleSortParallel(temp);
+Explanation
+
+Executes parallel Bubble Sort.
+
+Sequential Merge Sort Call
+mergeSortSeq(temp,0,n-1);
+Explanation
+
+Executes sequential Merge Sort.
+
+Parallel Merge Sort Call
+mergeSortParallel(temp,0,n-1,4);
+Explanation
+
+Executes parallel Merge Sort.
+
+4 represents recursion depth.
+
+Sample Input
+Enter number of elements: 5
+
+5 2 8 1 3
+Sample Output
+Sequential Bubble Sort Output:
+1 2 3 5 8
+
+Parallel Bubble Sort Output:
+1 2 3 5 8
+
+Sequential Merge Sort Output:
+1 2 3 5 8
+
+Parallel Merge Sort Output:
+1 2 3 5 8
+Time Complexity
+Bubble Sort
+
+O(n
+2
+)
+
+Merge Sort
+
+O(nlogn)
+
+Advantages of Parallel Sorting
+Faster execution
+Better CPU utilization
+Efficient for large datasets
+Reduces computation time
+Applications
+Database sorting
+Scientific computing
+Big data processing
+Parallel computing systems
+Conclusion
+
+Thus, Sequential and Parallel Bubble Sort and Merge Sort were successfully implemented using OpenMP and sorting was performed efficiently using parallel execution.
+
+Viva Questions
+1. What is Bubble Sort?
+
+Sorting algorithm that repeatedly swaps adjacent elements.
+
+2. What is Merge Sort?
+
+Divide and Conquer sorting algorithm.
+
+3. What is OpenMP?
+
+API for parallel programming in C/C++.
+
+4. What is parallel sorting?
+
+Sorting using multiple threads simultaneously.
+
+5. What is Divide and Conquer?
+
+Technique that divides problem into smaller subproblems.
+
+6. What is recursion?
+
+Function calling itself repeatedly.
+
+7. What is the complexity of Bubble Sort?
+
+O(n2)
+
+8. What is the complexity of Merge Sort?
+
+O(nlogn)
+
+9. Why Merge Sort is faster than Bubble Sort?
+
+Because Merge Sort uses Divide and Conquer technique.
+
+10. What is parallel section in OpenMP?
+
+Allows multiple code sections to execute simultaneously.

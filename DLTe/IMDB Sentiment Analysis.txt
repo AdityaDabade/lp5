@@ -1,0 +1,428 @@
+
+IMDB Sentiment Analysis using Deep Neural Network
+Aim
+
+To implement IMDB Movie Review Sentiment Analysis using Deep Neural Network (DNN) for binary classification.
+
+Theory
+What is Sentiment Analysis?
+
+Sentiment Analysis is a Natural Language Processing (NLP) technique used to identify emotions, opinions, or sentiments from text data.
+
+It classifies text into categories such as:
+
+Positive
+Negative
+Neutral
+
+Sentiment analysis is widely used in:
+
+Movie review analysis
+Product review systems
+Social media monitoring
+Customer feedback analysis
+What is Binary Classification?
+
+Binary Classification is a machine learning technique where the output belongs to only two classes.
+
+Examples:
+
+Positive / Negative
+Spam / Not Spam
+True / False
+
+In this practical:
+
+Positive Review → 1
+Negative Review → 0
+What is Deep Neural Network (DNN)?
+
+Deep Neural Network (DNN) is a neural network containing:
+
+Input layer
+Hidden layers
+Output layer
+
+DNN learns complex patterns from data and performs classification or prediction tasks.
+
+The hidden layers automatically learn important features from input data.
+
+Example of Sentiment Analysis
+
+Input Review:
+
+"This movie is amazing and acting was excellent."
+
+Output:
+
+Positive Sentiment
+
+Another Example:
+
+"This movie was boring and waste of time."
+
+Output:
+
+Negative Sentiment
+Import Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import re
+Explanation
+numpy → Numerical operations
+pandas → Dataset handling
+matplotlib → Plot graphs
+re → Regular expressions for text cleaning
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+Explanation
+train_test_split → Splits dataset
+TfidfVectorizer → Converts text into numerical vectors
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+Explanation
+Sequential → Neural network model
+Dense → Fully connected neural network layer
+Load Dataset
+df = pd.read_csv(
+    "IMDB_Dataset.csv",
+    encoding_errors='ignore',
+    on_bad_lines='skip',
+    engine='python'
+)
+Explanation
+
+Loads IMDB movie review dataset.
+
+Display Dataset
+print(df.head())
+Explanation
+
+Displays first 5 rows.
+
+Remove Missing Values
+df = df.dropna()
+Explanation
+
+Removes null or empty rows.
+
+Rename Columns
+df.columns = ['review', 'sentiment']
+Explanation
+
+Renames dataset columns.
+
+Text Cleaning Function
+def clean_text(text):
+Explanation
+
+Creates function to clean text data.
+
+Convert to String
+text = str(text)
+Explanation
+
+Converts input into string format.
+
+Convert to Lowercase
+text = text.lower()
+Explanation
+
+Converts all text into lowercase.
+
+Example:
+
+GOOD → good
+Remove HTML Tags
+text = re.sub(r'<.*?>', '', text)
+Explanation
+
+Removes HTML tags from reviews.
+
+Example:
+
+<b>Good</b> → Good
+Remove Symbols and Numbers
+text = re.sub(r'[^a-zA-Z ]', '', text)
+Explanation
+
+Removes:
+
+Numbers
+Symbols
+Special characters
+Return Cleaned Text
+return text
+Explanation
+
+Returns cleaned review text.
+
+Apply Cleaning Function
+df['review'] = df['review'].apply(clean_text)
+Explanation
+
+Applies cleaning function to all reviews.
+
+Convert Labels
+df['sentiment'] = df['sentiment'].map({'positive': 1, 'negative': 0})
+Explanation
+
+Converts sentiment labels into numbers.
+
+Example:
+
+positive → 1
+negative → 0
+TF-IDF Vectorization
+vectorizer = TfidfVectorizer(max_features=5000)
+What is TF-IDF?
+
+TF-IDF (Term Frequency - Inverse Document Frequency) converts text data into numerical vectors.
+
+Words having more importance get higher values.
+
+max_features=5000
+
+Uses top 5000 important words.
+
+Convert Text into Vectors
+X = vectorizer.fit_transform(df['review']).toarray()
+Explanation
+
+Converts review text into numerical vectors.
+
+Target Variable
+y = df['sentiment']
+Explanation
+
+Stores output labels.
+
+Train Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+Explanation
+80% data → Training
+20% data → Testing
+Create DNN Model
+model = Sequential()
+Explanation
+
+Creates Deep Neural Network model.
+
+First Hidden Layer
+model.add(Dense(128, activation='relu', input_shape=(X_train.shape[1],)))
+Explanation
+128 neurons
+Learns text patterns
+
+Uses ReLU activation.
+
+f(x)=max(0,x)
+
+Second Hidden Layer
+model.add(Dense(64, activation='relu'))
+Explanation
+
+Additional hidden layer for deeper learning.
+
+Output Layer
+model.add(Dense(1, activation='sigmoid'))
+Explanation
+One neuron for binary classification
+
+Uses Sigmoid activation.
+
+σ(x)=
+1+e
+−x
+1
+	​
+
+
+Produces values between 0 and 1.
+
+Compile Model
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',
+    metrics=['accuracy']
+)
+Explanation
+adam
+
+Optimizer for efficient weight updating.
+
+binary_crossentropy
+
+Loss function used for binary classification.
+
+L=−
+N
+1
+	​
+
+∑
+i=1
+N
+	​
+
+[y
+i
+	​
+
+log(
+y
+^
+	​
+
+i
+	​
+
+)+(1−y
+i
+	​
+
+)log(1−
+y
+^
+	​
+
+i
+	​
+
+)]
+
+accuracy
+
+Measures classification accuracy.
+
+Model Summary
+model.summary()
+Explanation
+
+Displays:
+
+Layers
+Parameters
+Shapes
+Train Model
+history = model.fit(
+    X_train, y_train,
+    epochs=10,
+    batch_size=32,
+    validation_data=(X_test, y_test)
+)
+Explanation
+epochs=10 → Model trains 10 times
+batch_size=32 → 32 reviews processed together
+Plot Accuracy Graph
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+Explanation
+
+Plots:
+
+Training accuracy
+Validation accuracy
+plt.title("Accuracy Graph")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.show()
+Explanation
+
+Displays final accuracy graph.
+
+How DNN Works Here
+Input Layer
+
+Receives TF-IDF vectors.
+
+Hidden Layers
+
+Learn sentiment patterns from reviews.
+
+Output Layer
+
+Predicts:
+
+Positive or Negative
+Output Explanation
+Accuracy Example
+accuracy: 0.89
+
+Meaning:
+
+89% reviews classified correctly.
+Accuracy Graph
+
+If training and validation accuracy increase:
+
+Model is learning correctly.
+Advantages
+High classification accuracy
+Automatic feature learning
+Efficient text analysis
+Handles large datasets
+Applications
+Movie review analysis
+Product review systems
+Social media monitoring
+Customer feedback analysis
+Spam detection
+Conclusion
+
+Thus, IMDB Sentiment Analysis using Deep Neural Network was successfully implemented and movie reviews were classified into positive and negative sentiments with good accuracy.
+
+Viva Questions
+1. What is Sentiment Analysis?
+
+Process of identifying emotions or opinions from text.
+
+2. What is Binary Classification?
+
+Classification having only two output classes.
+
+3. What is TF-IDF?
+
+Technique used to convert text into numerical vectors.
+
+4. What is DNN?
+
+Deep Neural Network having multiple layers.
+
+5. What is ReLU?
+
+f(x)=max(0,x)
+
+Activation function used in hidden layers.
+
+6. What is sigmoid activation?
+
+σ(x)=
+1+e
+−x
+1
+	​
+
+
+Produces output between 0 and 1.
+
+7. What is binary crossentropy?
+
+Loss function used for binary classification.
+
+8. What is epoch?
+
+One complete training cycle.
+
+9. Why clean text data?
+
+To remove unnecessary symbols and improve prediction.
+
+10. What is TensorFlow?
+
+TensorFlow
+ is a deep learning framework.

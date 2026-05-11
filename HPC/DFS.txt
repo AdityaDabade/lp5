@@ -1,0 +1,253 @@
+Aim
+
+To implement Parallel BFS and DFS using OpenMP.
+
+Header Files
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <omp.h>
+Explanation
+iostream → Input/output operations
+vector → Dynamic arrays
+queue → Used in BFS
+omp.h → OpenMP library for parallel programming
+Graph Class
+class Graph {
+    int V;
+    vector<vector<int>> adj;
+Explanation
+V stores number of vertices
+adj is adjacency list representation of graph
+
+Example:
+
+0 → 1,2
+1 → 0,3,4
+Constructor
+Graph(int V) {
+    this->V = V;
+    adj.resize(V);
+}
+Explanation
+Initializes graph with V vertices
+Creates adjacency list
+Add Edge Function
+void addEdge(int u, int v) {
+    adj[u].push_back(v);
+    adj[v].push_back(u);
+}
+Explanation
+
+Adds edge between vertices u and v.
+
+Graph is undirected:
+
+u ↔ v
+Parallel BFS Function
+void parallelBFS(int start)
+Explanation
+
+Performs Breadth First Search using OpenMP.
+
+Visited Array and Queue
+vector<bool> visited(V, false);
+queue<int> q;
+Explanation
+visited tracks visited nodes
+queue used for BFS traversal
+Start Node
+visited[start] = true;
+q.push(start);
+Explanation
+Marks starting node visited
+Pushes it into queue
+BFS Loop
+while (!q.empty())
+Explanation
+
+Runs until queue becomes empty.
+
+Parallel Loop
+#pragma omp parallel for
+Explanation
+
+Distributes work among multiple threads.
+
+Multiple nodes processed simultaneously.
+
+Critical Section
+#pragma omp critical
+Explanation
+
+Only one thread accesses queue at a time.
+
+Prevents race condition.
+
+Pop Node
+node = q.front();
+q.pop();
+Explanation
+
+Removes front node from queue.
+
+Print Node
+cout << node << " ";
+Explanation
+
+Displays BFS traversal.
+
+Visit Neighbors
+for (int neighbor : adj[node])
+Explanation
+
+Traverses adjacent nodes.
+
+Check Visited
+if (!visited[neighbor])
+Explanation
+
+Processes only unvisited nodes.
+
+Add Neighbor
+visited[neighbor] = true;
+q.push(neighbor);
+Explanation
+
+Marks neighbor visited and pushes into queue.
+
+Parallel DFS Utility Function
+void parallelDFSUtil(int node, vector<bool> &visited)
+Explanation
+
+Recursive helper function for DFS traversal.
+
+Critical Section in DFS
+#pragma omp critical
+Explanation
+
+Prevents multiple threads from modifying visited array simultaneously.
+
+Visit Node
+visited[node] = true;
+cout << node << " ";
+Explanation
+
+Marks node visited and prints it.
+
+Parallel DFS Loop
+#pragma omp parallel for
+Explanation
+
+Processes adjacent nodes in parallel.
+
+OpenMP Task
+#pragma omp task
+Explanation
+
+Creates parallel recursive DFS task.
+
+Recursive DFS Call
+parallelDFSUtil(neighbor, visited);
+Explanation
+
+Recursively visits adjacent node.
+
+Parallel DFS Function
+void parallelDFS(int start)
+Explanation
+
+Starts DFS traversal.
+
+Parallel Region
+#pragma omp parallel
+Explanation
+
+Creates multiple threads.
+
+Single Thread
+#pragma omp single
+Explanation
+
+Only one thread starts DFS recursion.
+
+Main Function
+int main()
+Explanation
+
+Program execution starts here.
+
+Input Vertices and Edges
+cin >> V;
+cin >> E;
+Explanation
+
+Inputs:
+
+Number of vertices
+Number of edges
+Input Graph Edges
+g.addEdge(u, v);
+Explanation
+
+Adds graph edges.
+
+Input Starting Vertex
+cin >> start;
+Explanation
+
+Inputs BFS/DFS starting node.
+
+Call BFS and DFS
+g.parallelBFS(start);
+g.parallelDFS(start);
+Explanation
+
+Executes:
+
+Parallel BFS
+Parallel DFS
+Sample Input
+Enter number of vertices: 6
+Enter number of edges: 5
+
+0 1
+0 2
+1 3
+1 4
+2 5
+
+Enter starting vertex: 0
+Sample Output
+Parallel BFS Traversal:
+0 1 2 3 4 5
+
+Parallel DFS Traversal:
+0 1 3 4 2 5
+Graph Diagram
+       0
+      / \
+     1   2
+    / \   \
+   3   4   5
+Time Complexity
+BFS
+
+O(V+E)
+
+DFS
+
+O(V+E)
+
+Where:
+
+V = Vertices
+E = Edges
+Advantages
+Faster execution
+Uses multiple CPU cores
+Efficient graph traversal
+Reduces execution time
+Conclusion
+
+Thus, Parallel BFS and DFS were successfully implemented using OpenMP for parallel graph traversal.

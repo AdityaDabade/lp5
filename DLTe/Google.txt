@@ -1,0 +1,347 @@
+Google Stock Price Prediction using RNN
+Aim
+
+To implement Google Stock Price Prediction using Recurrent Neural Network (RNN).
+
+Theory
+What is RNN?
+
+Recurrent Neural Network (RNN) is a type of Deep Learning algorithm specially designed for sequential or time-series data. Unlike traditional neural networks, RNN remembers previous inputs using internal memory, which helps in predicting future values based on past data.
+
+RNN works by passing information from one step to another through hidden states. This makes it suitable for applications where previous information is important.
+
+Applications of RNN
+Stock price prediction
+Weather forecasting
+Speech recognition
+Language translation
+Text generation
+Example of RNN
+
+A common example of RNN is stock price prediction.
+
+Suppose we want to predict today’s Google stock price. The price depends on previous days’ prices. RNN takes past stock prices as input and learns patterns from them.
+
+Example:
+
+Previous Prices:
+100, 102, 105, 107, 110
+
+Predicted Next Price:
+112
+
+RNN remembers previous values and predicts future values based on sequence patterns.
+
+Import Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import re
+Explanation
+numpy → Numerical operations
+pandas → Dataset handling
+matplotlib → Plot graphs
+from sklearn.preprocessing import MinMaxScaler
+Explanation
+
+Used to normalize values between 0 and 1.
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, SimpleRNN
+Explanation
+Sequential → Neural network model
+SimpleRNN → RNN layer
+Dense → Fully connected layer
+Load Dataset
+df = pd.read_csv("Google_Stock_Price.csv", thousands=',')
+Explanation
+
+Loads Google stock price dataset.
+
+Display Dataset
+df
+Explanation
+
+Displays stock price data.
+
+Extract Open Price Column
+data = df['Open'].values.reshape(-1, 1)
+Explanation
+
+Selects Open stock price column from dataset.
+
+Feature Scaling
+scaler = MinMaxScaler(feature_range=(0,1))
+Explanation
+
+Creates scaler object for normalization.
+
+Convert Data to Numeric
+data = pd.to_numeric(df['Open'], errors='coerce').dropna().values.reshape(-1, 1)
+Explanation
+Converts values into numeric format
+Removes invalid values
+Scale Data
+data_scaled = scaler.fit_transform(data)
+Explanation
+
+Normalizes stock prices between 0 and 1.
+
+Train Test Split
+train_size=int(len(data_scaled)*0.8)
+Explanation
+
+Uses 80% data for training.
+
+train_data=data_scaled[:train_size]
+test_data=data_scaled[train_size:]
+Explanation
+
+Splits dataset into:
+
+Training data
+Testing data
+Create Dataset Function
+def create_dataset(dataset):
+Explanation
+
+Creates sequences for RNN training.
+
+Create Input and Output
+X.append(dataset[i-60:i, 0])
+y.append(dataset[i, 0])
+Explanation
+Uses previous 60 days stock prices
+Predicts next day stock price
+
+Example:
+
+Input:
+Day1 Day2 Day3 ... Day60
+
+Output:
+Day61 Price
+Convert to Array
+return np.array(X), np.array(y)
+Explanation
+
+Converts lists into NumPy arrays.
+
+Create Training and Testing Dataset
+X_train, y_train = create_dataset(train_data)
+X_test, y_test = create_dataset(test_data)
+Explanation
+
+Creates:
+
+Training sequences
+Testing sequences
+Reshape Data
+X_train = np.reshape(X_train, (X_train.shape[0], X_train.shape[1], 1))
+X_test = np.reshape(X_test, (X_test.shape[0], X_test.shape[1], 1))
+Explanation
+
+RNN requires 3D input format:
+
+(samples, timesteps, features)
+
+Where:
+
+Samples → Number of records
+Timesteps → Previous 60 days
+Features → One feature (stock price)
+Create Model
+model = Sequential()
+Explanation
+
+Creates neural network model.
+
+First RNN Layer
+model.add(SimpleRNN(50, return_sequences=True, input_shape=(60,1)))
+Explanation
+50 neurons
+Takes 60 previous day prices
+Returns output sequence to next RNN layer
+Second RNN Layer
+model.add(SimpleRNN(50))
+Explanation
+
+Processes sequence data further.
+
+Output Layer
+model.add(Dense(1))
+Explanation
+
+Predicts one stock price value.
+
+Compile Model
+model.compile(optimizer='adam', loss='mean_squared_error')
+Explanation
+adam → Optimizer
+mean_squared_error → Loss function
+MSE Formula
+
+MSE=
+n
+1
+	​
+
+∑
+i=1
+n
+	​
+
+(y
+i
+	​
+
+−
+y
+^
+	​
+
+i
+	​
+
+)
+2
+
+Explanation
+
+Measures difference between actual and predicted values.
+
+Smaller MSE means better prediction.
+
+Model Summary
+model.summary()
+Explanation
+
+Displays:
+
+Layers
+Parameters
+Output shapes
+Train Model
+model.fit(X_train, y_train, epochs=20, batch_size=32)
+Explanation
+epochs=20 → Model trains 20 times
+batch_size=32 → Processes 32 samples together
+Predict Stock Prices
+predicted = model.predict(X_test)
+Explanation
+
+Predicts future stock prices.
+
+Convert Back to Original Values
+predicted = scaler.inverse_transform(predicted)
+real = scaler.inverse_transform(y_test.reshape(-1,1))
+Explanation
+
+Converts normalized values back to original stock prices.
+
+Plot Graph
+plt.plot(real, color='red', label='Real Price')
+plt.plot(predicted, color='blue', label='Predicted Price')
+Explanation
+
+Plots:
+
+Actual stock prices
+Predicted stock prices
+plt.title("Google Stock Price Prediction (RNN)")
+plt.xlabel("Time")
+plt.ylabel("Price")
+plt.legend()
+plt.show()
+Explanation
+
+Displays prediction graph.
+
+Output Explanation
+Red line → Actual stock prices
+Blue line → Predicted stock prices
+
+If both lines are close:
+
+Model prediction is accurate
+Advantages of RNN
+Handles sequential data
+Remembers previous values
+Good for time-series prediction
+Learns patterns automatically
+Applications of RNN
+Stock prediction
+Weather forecasting
+Language translation
+Speech recognition
+Chatbots
+Conclusion
+
+Thus, Google Stock Price Prediction using Recurrent Neural Network (RNN) was successfully implemented and future stock prices were predicted with good accuracy.
+
+Viva Questions
+1. What is RNN?
+
+RNN is a neural network used for sequential or time-series data.
+
+2. Why use RNN for stock prediction?
+
+Because stock prices depend on previous values.
+
+3. What is timestep?
+
+Number of previous values used for prediction.
+
+4. Why use MinMaxScaler?
+
+To normalize values between 0 and 1.
+
+5. What is MSE?
+
+MSE=
+n
+1
+	​
+
+∑
+i=1
+n
+	​
+
+(y
+i
+	​
+
+−
+y
+^
+	​
+
+i
+	​
+
+)
+2
+
+Measures prediction error.
+
+6. What is epoch?
+
+One complete training cycle.
+
+7. What is batch size?
+
+Number of samples processed together.
+
+8. Why reshape data for RNN?
+
+Because RNN requires 3D input format.
+
+9. What is Sequential model?
+
+Layer-by-layer neural network model.
+
+10. What is TensorFlow?
+
+TensorFlow
+ is a deep learning framework
